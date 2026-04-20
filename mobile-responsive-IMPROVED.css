@@ -1,0 +1,451 @@
+/* ================================================================
+   mobile-responsive-IMPROVED.css
+   MathVerse – Professional Mobile UI
+   ✅ Desktop: ZERO changes
+   ✅ Mobile: Drawer menu + fixed layout + no overlap
+   ================================================================ */
+
+/* ──────────────────────────────────────────────────────────────────
+   DESKTOP GUARD: Hide all mobile-only elements on desktop
+   ────────────────────────────────────────────────────────────────── */
+@media (min-width: 769px) {
+  #mobileMenuBtn,
+  #mobileOverlay,
+  .mobile-close-bar {
+    display: none !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   MOBILE LAYOUT  ≤ 768px
+   ────────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+
+  /* ── 1. ROOT: stack vertically ──────────────────────────────── */
+  html, body {
+    overflow: hidden !important;
+    height: 100% !important;
+  }
+
+  #app {
+    display: flex !important;
+    flex-direction: column !important;      /* vertical stack */
+    height: 100vh !important;
+    width: 100vw !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+
+  /* ── 2. GRAPH AREA: takes all remaining space ──────────────── */
+  #graph-area {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;      /* toolbar → canvas stacked */
+    min-height: 0 !important;
+    overflow: hidden !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+
+  /* ── 3. CRITICAL: TOOLBAR – pull out of absolute positioning ─ */
+  /*    Desktop has position:absolute top:14px left:14px         */
+  /*    Mobile: position:relative so it sits ABOVE canvas        */
+  #toolbar {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-top: none !important;
+    margin: 58px 0 0 0 !important;  /* space below menu button */
+    padding: 8px 10px !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important; /* Better UX: centered buttons */
+    gap: 6px !important;
+    align-items: center !important;
+    z-index: 5 !important;
+    flex-shrink: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12) !important;
+  }
+
+  #toolbar::-webkit-scrollbar { display: none !important; }
+
+  /* Toolbar buttons – touch-friendly 44px */
+  #toolbar .tool-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    border-radius: 10px !important;
+    font-size: 17px !important;
+    flex: 0 0 auto !important; /* Prevent button shrinking */
+  }
+
+  #toolbar .theme-pill {
+    display: none !important;
+  }
+
+  #toolbar .tool-sep {
+    height: 28px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* ── 3.5 THEME SECTION IN SIDEBAR ───────────────────────────── */
+  .mobile-only-themes {
+    padding: 10px 13px 14px !important;
+    border-top: 1px solid var(--border2) !important;
+    flex-shrink: 0 !important;
+  }
+
+  .theme-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .theme-grid button {
+    padding: 10px !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--border) !important;
+    background: transparent !important;
+    color: var(--muted) !important;
+    cursor: pointer !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    transition: all 0.15s !important;
+    text-align: center !important;
+  }
+
+  .theme-grid button:hover {
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+    background: rgba(99, 102, 241, 0.08) !important;
+  }
+
+  /* ── 4. CANVAS WRAPPER: fills the rest ─────────────────────── */
+  #canvas-wrapper {
+    flex: 1 1 auto !important;
+    position: relative !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #graph-canvas {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    touch-action: none !important;
+  }
+
+  #plot-mode-canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* ── 5. COORDS DISPLAY: float inside canvas ─────────────────── */
+  #coords-display {
+    position: absolute !important;
+    bottom: 40px !important;
+    left: 12px !important;
+    top: auto !important;
+    right: auto !important;
+    z-index: 20 !important;
+    font-size: 12px !important;
+    padding: 6px 12px !important;
+    border-radius: 9px !important;
+    min-width: 0 !important;
+    max-width: calc(60% - 24px) !important;
+    pointer-events: none !important;
+  }
+
+  /* ── 6. VIEWPORT INFO: bottom-right of canvas ──────────────── */
+  #viewport-info {
+    position: absolute !important;
+    bottom: 12px !important;
+    left: 12px !important;
+    right: 12px !important;
+    z-index: 20 !important;
+    text-align: center !important;
+    font-size: 9px !important;
+    padding: 4px 8px !important;
+    pointer-events: none !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* ── 7. SIDEBAR → OFF-SCREEN DRAWER ────────────────────────── */
+  #sidebar {
+    /* Pull completely off-screen */
+    position: fixed !important;
+    top: 0 !important;
+    left: -100% !important;
+    width: min(320px, 88vw) !important;
+    max-width: 340px !important;
+    height: 100% !important;
+    height: 100dvh !important;      /* dynamic viewport height */
+    z-index: 1000 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    /* Smooth slide-in animation */
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: none !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Drawer open state */
+  #sidebar.mobile-open {
+    left: 0 !important;
+    box-shadow: 6px 0 40px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  /* Sidebar inner content scrollable */
+  #sidebar-content {
+    flex: 1 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: thin !important;
+  }
+
+  /* ── 8. CLOSE BAR inside drawer ─────────────────────────────── */
+  .mobile-close-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 14px 16px 12px !important;
+    border-bottom: 1px solid var(--border2, rgba(0,0,0,0.1)) !important;
+    flex-shrink: 0 !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 10 !important;
+    background: var(--sidebar, #fff) !important;
+  }
+
+  .mobile-close-bar .mcb-title {
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.2px !important;
+    text-transform: uppercase !important;
+    opacity: 0.45 !important;
+  }
+
+  .mobile-close-bar .mcb-close {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    border-radius: 8px !important;
+    background: rgba(239,68,68,0.1) !important;
+    border: 1px solid rgba(239,68,68,0.25) !important;
+    color: #ef4444 !important;
+    font-size: 16px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: background 0.15s !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  .mobile-close-bar .mcb-close:active {
+    background: rgba(239,68,68,0.2) !important;
+  }
+
+  /* ── 9. OVERLAY (behind drawer) ─────────────────────────────── */
+  #mobileOverlay {
+    display: none;          /* JS toggles active class */
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(0,0,0,0.55) !important;
+    backdrop-filter: blur(2px) !important;
+    -webkit-backdrop-filter: blur(2px) !important;
+    z-index: 999 !important;
+    cursor: pointer !important;
+  }
+
+  #mobileOverlay.active {
+    display: block !important;
+  }
+
+  /* ── 10. HAMBURGER BUTTON ────────────────────────────────────── */
+  /*    Appended to <body> by JS, fixed in top-left of screen     */
+  #mobileMenuBtn {
+    display: flex !important;
+    position: fixed !important;
+    top: 12px !important;
+    left: 12px !important;
+    z-index: 1010 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 11px !important;
+    border: 1.5px solid var(--border2, rgba(99,102,241,0.18)) !important;
+    background: var(--sidebar, #fff) !important;
+    color: var(--accent, #6366f1) !important;
+    font-size: 19px !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.13) !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.12s, box-shadow 0.15s !important;
+  }
+
+  #mobileMenuBtn:active {
+    transform: scale(0.91) !important;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.10) !important;
+  }
+
+  /* ── 11. BODY SCROLL LOCK & HIDE DOUBLE CLOSE BTN ────────────── */
+  body.menu-open {
+    overflow: hidden !important;
+  }
+  
+  body.menu-open #mobileMenuBtn {
+    display: none !important;
+  }
+
+  /* ── 12. TOUCH-FRIENDLY INPUTS ───────────────────────────────── */
+  input[type="text"],
+  input[type="number"],
+  textarea {
+    font-size: 16px !important;   /* prevents iOS keyboard zoom */
+    min-height: 40px !important;
+  }
+
+  select {
+    font-size: 16px !important;
+    min-height: 40px !important;
+  }
+
+  /* ── 13. SECTION SPACINGS inside drawer ─────────────────────── */
+  #quick-keys {
+    padding: 10px 12px 12px !important;
+  }
+
+  .keys-grid {
+    grid-template-columns: repeat(6, 1fr) !important;
+    gap: 5px !important;
+  }
+
+  .key-btn {
+    min-height: 38px !important;
+    font-size: 11px !important;
+  }
+
+  #eq-list-section {
+    overflow-y: visible !important;   /* parent sidebar handles scroll */
+  }
+
+  .axis-scale-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  .examples-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 5px !important;
+  }
+
+  /* Tab buttons */
+  .tab-btn {
+    min-height: 42px !important;
+    font-size: 12px !important;
+  }
+
+  /* Plot mode buttons in table tab */
+  #plot-mode-toggle,
+  #plot-mode-clear {
+    min-height: 42px !important;
+    font-size: 13px !important;
+  }
+
+  /* Add row button */
+  .add-row-btn {
+    min-height: 42px !important;
+  }
+
+  /* ── 14. ACCESSIBILITY ───────────────────────────────────────── */
+  *:focus-visible {
+    outline: 2px solid var(--accent, #6366f1) !important;
+    outline-offset: 2px !important;
+  }
+
+} /* end @media (max-width: 768px) */
+
+/* ──────────────────────────────────────────────────────────────────
+   EXTRA SMALL  ≤ 400px
+   ────────────────────────────────────────────────────────────────── */
+@media (max-width: 400px) {
+
+  #toolbar {
+    padding: 6px 8px !important;
+    gap: 5px !important;
+  }
+
+  #toolbar .tool-btn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    font-size: 15px !important;
+  }
+
+  #toolbar .theme-pill {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+  }
+
+  #sidebar {
+    width: 92vw !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   LANDSCAPE MOBILE
+   ────────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) and (orientation: landscape) {
+
+  #toolbar {
+    padding: 5px 10px !important;
+    gap: 5px !important;
+  }
+
+  #toolbar .tool-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+
+  #toolbar .theme-pill {
+    height: 36px !important;
+    min-height: 36px !important;
+    font-size: 11px !important;
+  }
+
+  #coords-display {
+    bottom: 32px !important;
+    font-size: 11px !important;
+    padding: 4px 10px !important;
+  }
+
+  #viewport-info {
+    font-size: 8px !important;
+    bottom: 8px !important;
+  }
+}

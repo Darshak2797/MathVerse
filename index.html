@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MathVerse – Ultimate 2D Graphing Calculator. Plot any equation instantly: functions, implicit curves, circles, parametric and more." />
+  <title>MathVerse – 2D Graphing App</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="mobile-responsive-IMPROVED.css" />
+  <!-- Preconnect for Google Fonts (loaded in CSS) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+</head>
+<body>
+
+<div id="error-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; background:red; color:white; padding:20px; z-index:99999;"></div>
+<script>
+  window.onerror = function(msg, url, lineNo, columnNo, error) {
+    if (msg && msg.toString().indexOf('ResizeObserver') !== -1) return true;
+    var str = 'Error: ' + msg + '\nLine: ' + lineNo + '\nColumn: ' + columnNo + '\nError object: ' + JSON.stringify(error);
+    document.getElementById('error-overlay').style.display = 'block';
+    document.getElementById('error-overlay').innerText = str;
+    return false;
+  };
+</script>
+
+<div id="app">
+
+  <!-- ══════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════ -->
+  <aside id="sidebar" role="complementary" aria-label="Equation controls">
+
+    <!-- Header: logo + input -->
+    <div id="header">
+      <div class="logo-row">
+        <div class="logo-icon">∫</div>
+        <div class="logo-text">Math<span>Verse</span></div>
+        <div class="logo-tag">2D Lab</div>
+      </div>
+
+      <!-- Add equation row -->
+      <div class="input-row">
+        <input
+          id="eq-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder='Try: x^2,  sin(x),  x+y=10'
+          aria-label="Math equation input"
+        />
+        <button id="add-btn" title="Add equation (Enter)">+</button>
+      </div>
+      <div id="error-msg" class="error-msg" role="alert"></div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="eqs"   role="tab" aria-selected="true">ƒ(x) Equations</button>
+      <button class="tab-btn"        data-tab="table" role="tab" aria-selected="false">⊞ Table</button>
+    </div>
+
+    <!-- Scrollable content area -->
+    <div id="sidebar-content">
+
+      <!-- ── EQUATIONS TAB ── -->
+      <div id="eqs-tab" style="display:flex; flex-direction:column; flex:1;">
+
+        <!-- Quick Keys keyboard -->
+        <div id="quick-keys">
+          <div class="section-label">Quick Keys</div>
+          <div id="keys-grid" class="keys-grid"></div>
+        </div>
+
+        <!-- Equation list -->
+        <div id="eq-list-section">
+          <div class="section-label">
+            Equations
+          </div>
+          <div id="empty-state" class="empty-state" style="display:none;">
+            No equations yet.<br>Type one above and press&nbsp;<b>+</b>
+          </div>
+          <div id="eq-list"></div>
+        </div>
+
+        <!-- Axis scale options -->
+        <div id="axis-scale-section">
+          <div class="section-label" style="margin-bottom:9px;">Axis Scale & Units</div>
+          <div class="axis-scale-grid">
+            <div class="axis-scale-group">
+              <label for="axis-x-unit">X Axis Unit</label>
+              <input id="axis-x-unit" type="text" placeholder="e.g. Volt" />
+            </div>
+            <div class="axis-scale-group">
+              <label for="axis-y-unit">Y Axis Unit</label>
+              <input id="axis-y-unit" type="text" placeholder="e.g. Amp" />
+            </div>
+            <div class="axis-scale-group">
+              <label for="axis-x-scale">X Scale (1 block =)</label>
+              <input id="axis-x-scale" type="number" placeholder="1" value="1" step="any" min="0.0001" />
+            </div>
+            <div class="axis-scale-group">
+              <label for="axis-y-scale">Y Scale (1 block =)</label>
+              <input id="axis-y-scale" type="number" placeholder="1" value="1" step="any" min="0.0001" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Examples -->
+        <div id="examples-section">
+          <div class="section-label">Examples</div>
+          <div id="examples-grid" class="examples-grid"></div>
+        </div>
+
+      </div><!-- /eqs-tab -->
+
+      <!-- ── TABLE TAB ── -->
+      <div id="table-tab" style="display:none; flex-direction:column; flex:1; padding:12px; gap:10px; overflow-y:auto;">
+        
+        <!-- Multiple Tables Controls -->
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:4px;">
+          <select id="tableSelector" style="flex:1; padding:6px 8px; border-radius:6px; border:1px solid var(--border2); background:var(--inp-bg); color:var(--text); font-family:inherit; font-size:13px;"></select>
+          <button id="addTableBtn" title="New Table" style="background:var(--accent); color:#fff; border:none; border-radius:6px; padding:6px 12px; cursor:pointer; font-size:12px; font-weight:bold;">+ New</button>
+          <button id="renameTableBtn" title="Rename Table" style="background:var(--sidebar); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; font-weight:bold;">✎</button>
+        </div>
+
+        <div class="section-label">Data Points</div>
+
+        <!-- Column headers -->
+        <div class="table-header">
+          <span>x</span>
+          <span>y</span>
+          <span></span>
+        </div>
+
+        <!-- Rows container -->
+        <div id="table-rows"></div>
+
+        <button class="add-row-btn" id="add-row-btn">＋ Add Row</button>
+
+        <!-- Options -->
+        <div class="table-options">
+          <label>
+            <input type="checkbox" id="table-connect" />
+            Connect points with line
+          </label>
+          <label>
+            <input type="checkbox" id="table-markers" checked />
+            Show point markers
+          </label>
+        </div>
+
+        <div id="table-count" class="table-count">0 valid points plotted</div>
+      </div><!-- /table-tab -->
+
+    </div><!-- /sidebar-content -->
+  </aside>
+
+  <!-- ══════════════════════════════════════════
+       GRAPH AREA
+  ══════════════════════════════════════════ -->
+  <main id="graph-area" role="main" aria-label="Graph canvas">
+
+    <!-- Top toolbar -->
+    <div id="toolbar" role="toolbar" aria-label="Graph controls">
+      <button class="tool-btn" id="btn-zoom-in"  title="Zoom In">＋</button>
+      <button class="tool-btn" id="btn-zoom-out" title="Zoom Out">－</button>
+      <button class="tool-btn" id="btn-reset"    title="Reset View">⌂</button>
+      <div class="tool-sep"></div>
+      <button class="tool-btn active" id="btn-grid" title="Toggle Grid">⊞</button>
+      <div class="tool-sep"></div>
+      <button class="tool-btn" id="downloadGraphBtn" title="Download Graph">⬇</button>
+    </div>
+
+    <!-- Coordinates display -->
+    <div id="coords-display" aria-live="polite">
+      <span class="coord-label">Hover over graph</span>
+    </div>
+
+    <!-- Canvas -->
+    <div id="canvas-wrapper">
+      <canvas id="graph-canvas" aria-label="2D math graph"></canvas>
+    </div>
+
+    <!-- Viewport info bar -->
+    <div id="viewport-info"></div>
+
+  </main>
+
+</div><!-- /app -->
+
+<!-- Scripts: order matters — parser → graph engine → app -->
+<script src="parser.js"></script>
+<script src="graph.js"></script>
+<script src="app.js"></script>
+<script src="plot-mode.js"></script>
+<script src="mobile-responsive-IMPROVED.js"></script>
+</body>
+</html>
